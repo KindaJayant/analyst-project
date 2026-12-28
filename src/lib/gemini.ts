@@ -144,6 +144,7 @@ async function callDirectGemini(
       temperature: 0.4,
       maxOutputTokens: 4096,
       topP: 0.9,
+      responseMimeType: "application/json",
     },
   };
 
@@ -206,7 +207,7 @@ export async function callGemini(
     const canUseBackup =
       normalized.includes("missing llm credentials") ||
       normalized.includes("quota exceeded") ||
-      normalized.includes("404") || normalized.includes("api error (429)") ||
+      /api error \((400|401|403|404)\)/.test(normalized) || normalized.includes("api error (429)") ||
       normalized.includes("api error (500)") ||
       normalized.includes("api error (503)");
 
