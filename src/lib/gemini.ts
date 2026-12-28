@@ -55,22 +55,6 @@ function formatOpenRouterError(status: number, errorBody: string): string {
   return "OpenRouter rate limit reached. Please retry shortly.";
 }
 
-function shouldFallbackFromOpenRouter(errorMessage: string): boolean {
-  const normalized = errorMessage.toLowerCase();
-
-  return (
-    normalized.includes("openrouter_api_key environment variable is not set") ||
-    normalized.includes("user not found") ||
-    normalized.includes("invalid api key") ||
-    normalized.includes("unauthorized") ||
-    normalized.includes("401")
-  );
-}
-
-function shouldFallbackFromGemini(status: number): boolean {
-  return status === 429 || status === 500 || status === 503;
-}
-
 async function callOpenRouter(
   systemPrompt: string,
   conversationHistory: ConversationMessage[]
@@ -151,9 +135,10 @@ async function callDirectGemini(
   const maxAttempts = 3;
 
   for (let attempt = 1; attempt <= maxAttempts; attempt++) {
-    const response = await fetch(`${GEMINI_API_URL}?key=${apiKey}`, {
+    const response = await fetch(GEMINI_API_URL, {
       method: "POST",
       headers: {
+        "x-goog-api-key": apiKey,
         "Content-Type": "application/json",
       },
       body: JSON.stringify(body),
@@ -194,39 +179,10 @@ export async function callGemini(
   systemPrompt: string,
   conversationHistory: ConversationMessage[]
 ): Promise<string> {
-  try {
-    return await callDirectGemini(systemPrompt, conversationHistory);
-  } catch (error) {
-    if (!process.env.OPENROUTER_API_KEY) {
-      throw error;
-    }
-
-    const message = error instanceof Error ? error.message : String(error);
-    const normalized = message.toLowerCase();
-
-    const canUseBackup =
-      normalized.includes("missing llm credentials") ||
-      normalized.includes("quota exceeded") ||
-      /api error \((400|401|403|404)\)/.test(normalized) || normalized.includes("api error (429)") ||
-      normalized.includes("api error (500)") ||
-      normalized.includes("api error (503)");
-
-    if (!canUseBackup) {
-      throw error;
-    }
+  // Never switch providers after an error or transmit a prompt twice.
+  if (process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY ||
+      process.env.GOOGLE_GENERATIVE_AI_API_KEY || !process.env.OPENROUTER_API_KEY) {
+    return callDirectGemini(systemPrompt, conversationHistory);
   }
-
-  if (process.env.OPENROUTER_API_KEY) {
-    try {
-      return await callOpenRouter(systemPrompt, conversationHistory);
-    } catch (error) {
-      const message = error instanceof Error ? error.message : String(error);
-
-      if (!shouldFallbackFromOpenRouter(message)) {
-        throw error;
-      }
-    }
-  }
-
-  return callDirectGemini(systemPrompt, conversationHistory);
+  return callOpenRouter(systemPrompt, conversationHistory);
 }
