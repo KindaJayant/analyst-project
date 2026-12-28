@@ -1,16 +1,9 @@
 import type { Metadata } from "next";
-import { Inter } from "next/font/google";
 import "./globals.css";
-
-const inter = Inter({
-  variable: "--font-sans",
-  subsets: ["latin"],
-});
-
 export const metadata: Metadata = {
   title: "ResearchAgent — Autonomous Market Intelligence",
   description:
-    "Advanced autonomous systems for high-fidelity market research and financial synthesis.",
+    "Inspect a market quote and a generated six-section company brief.",
 };
 
 export default function RootLayout({
@@ -20,7 +13,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body className={`${inter.variable} font-sans antialiased text-white bg-black`}>
+      <body className={`font-sans antialiased text-white bg-black`}>
         {children}
       </body>
     </html>
