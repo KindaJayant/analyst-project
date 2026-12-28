@@ -1,7 +1,7 @@
 const GEMINI_API_URL =
-  "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash-lite:generateContent";
+  `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(process.env.GEMINI_MODEL || "gemini-3.1-flash-lite")}:generateContent`;
 const OPENROUTER_API_URL = "https://openrouter.ai/api/v1/chat/completions";
-const OPENROUTER_MODEL = "google/gemini-2.0-flash-001";
+const OPENROUTER_MODEL = process.env.OPENROUTER_MODEL || "google/gemini-3.1-flash-lite";
 
 type ConversationMessage = {
   role: "user" | "model";
@@ -97,7 +97,7 @@ async function callOpenRouter(
         })),
       ],
       temperature: 0.4,
-      max_tokens: 2048,
+      max_tokens: 4096,
     }),
   });
 
@@ -142,7 +142,7 @@ async function callDirectGemini(
     contents,
     generationConfig: {
       temperature: 0.4,
-      maxOutputTokens: 2048,
+      maxOutputTokens: 4096,
       topP: 0.9,
     },
   };
@@ -206,7 +206,7 @@ export async function callGemini(
     const canUseBackup =
       normalized.includes("missing llm credentials") ||
       normalized.includes("quota exceeded") ||
-      normalized.includes("api error (429)") ||
+      normalized.includes("404") || normalized.includes("api error (429)") ||
       normalized.includes("api error (500)") ||
       normalized.includes("api error (503)");
 
