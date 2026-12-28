@@ -160,7 +160,7 @@ async function callDirectGemini(
     }
 
     const errorBody = await response.text();
-    const shouldRetry = shouldFallbackFromGemini(response.status);
+    const shouldRetry = [429, 500, 503].includes(response.status);
 
     if (!shouldRetry || attempt === maxAttempts) {
       throw new Error(formatGeminiError(response.status, errorBody));
