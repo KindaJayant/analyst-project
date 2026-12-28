@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 
-const EXAMPLES = ["TCS", "INFY.NS", "ZOMATO.NS", "AAPL", "RELIANCE.NS"];
+const EXAMPLES = ["TCS.NS", "INFY.NS", "MSFT", "AAPL", "RELIANCE.NS"];
 
 export default function Home() {
   const [company, setCompany] = useState("");
@@ -16,7 +16,7 @@ export default function Home() {
   };
 
   return (
-    <main className="h-screen bg-black flex flex-col text-white font-sans overflow-hidden">
+    <main className="min-h-screen bg-black flex flex-col text-white font-sans overflow-hidden">
       {/* ── Navigation ──────────────────────────────── */}
       <nav className="flex items-center justify-between px-8 py-6 border-b border-[#111]">
         <div className="flex items-center gap-1">
@@ -24,9 +24,7 @@ export default function Home() {
           <span className="font-light text-lg tracking-tighter text-[#888]">AGENT</span>
         </div>
         <div className="flex items-center gap-6">
-          <button className="bg-[#FF5B22] text-white text-[10px] font-bold uppercase tracking-widest px-6 py-2 rounded-full hover:bg-[#e44a16] transition-colors">
-            Contact
-          </button>
+          <a href="https://github.com/KindaJayant/analyst-project">Source</a>
         </div>
       </nav>
 
@@ -39,13 +37,12 @@ export default function Home() {
         </div>
 
         <h1 className="text-5xl md:text-8xl font-bold leading-[1] tracking-tighter mb-8">
-          Enterprise Grade<br />
-          <span className="text-[#FF5B22]">Data Synthesis</span>
+          Company<br />
+          <span className="text-[#FF5B22]">Research</span>
         </h1>
 
-        <p className="text-sm md:text-base text-[#666] max-w-xl leading-relaxed mb-12">
-          High-performance autonomous research systems. Analyze any global asset 
-          instantly with live web intelligence and financial logic.
+        <p className="text-sm md:text-base text-[#aaa] max-w-xl leading-relaxed mb-12">
+          Enter an exchange ticker to inspect a quote and follow the research steps. Generated summaries may contain errors. Verify the sources independently.
         </p>
 
         {/* ── Search Implementation ───────────────────── */}
@@ -56,7 +53,7 @@ export default function Home() {
           <div className="flex bg-[#0A0A0A] border border-[#222] group-focus-within:border-[#FF5B22]/50 transition-all duration-300">
             <input
               type="text"
-              placeholder="ENTER COMPANY NAME OR TICKER..."
+              placeholder="TICKER, E.G. INFY.NS"
               value={company}
               onChange={(e) => setCompany(e.target.value)}
               className="flex-1 bg-transparent px-8 py-5 text-xs font-medium tracking-widest uppercase outline-none"
@@ -72,8 +69,8 @@ export default function Home() {
           </div>
 
           <div className="flex flex-wrap items-center justify-center gap-3 mt-6">
-            <span className="text-[9px] font-bold uppercase tracking-widest text-[#444]">
-              Top Queries
+            <span className="text-[9px] font-bold uppercase tracking-widest text-[#aaa]">
+              Examples
             </span>
             {EXAMPLES.map((ex) => (
               <button
@@ -90,32 +87,7 @@ export default function Home() {
       </section>
 
       {/* ── Stats Strip ────────────────────────────── */}
-      <div className="w-full grid grid-cols-2 md:grid-cols-4 gap-4 px-8 py-10 border-t border-[#111] bg-[#050505]">
-        {[
-          { label: "Live Sources", value: "20+" },
-          { label: "Global Coverage", value: "100%" },
-          { label: "Latency", value: "< 60s" },
-          { label: "Data Quality", value: "High" },
-        ].map((stat) => (
-          <div key={stat.label} className="text-left">
-            <p className="text-xl font-bold mb-0.5 tracking-tighter">{stat.value}</p>
-            <p className="text-[9px] font-bold uppercase tracking-widest text-[#444]">{stat.label}</p>
-          </div>
-        ))}
-      </div>
-
-      {/* ── Minimal Footer ──────────────────────────── */}
-      <footer className="px-8 py-6 border-t border-[#111] flex flex-col md:flex-row items-center justify-between gap-4">
-        <div className="flex items-center gap-2 opacity-30">
-          <span className="font-bold text-[9px] tracking-tighter">RESEARCHAGENT</span>
-          <span className="text-[9px]">© 2026</span>
-        </div>
-        <div className="flex gap-8 text-[9px] font-bold uppercase tracking-widest text-[#333]">
-          <span className="hover:text-white cursor-pointer transition-colors">Privacy</span>
-          <span className="hover:text-white cursor-pointer transition-colors">Terms</span>
-          <span className="hover:text-white cursor-pointer transition-colors">Infrastructure</span>
-        </div>
-      </footer>
+      <footer className="text-center py-6 text-sm text-neutral-400">Research prototype · Educational use only</footer>
     </main>
   );
 }
