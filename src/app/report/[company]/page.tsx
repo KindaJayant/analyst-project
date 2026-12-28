@@ -48,7 +48,7 @@ function parseAgentMessages(rawPayload: string): AgentMessage[] {
 
 export default function ReportPage({ params }: ReportPageProps) {
   const { company } = use(params);
-  const decodedCompany = decodeURIComponent(company);
+  const decodedCompany = company;
   const router = useRouter();
 
   const [steps, setSteps] = useState<AgentStep[]>([]);
@@ -130,13 +130,13 @@ export default function ReportPage({ params }: ReportPageProps) {
           {/* Error Handling */}
           {error && !report && (
             <div className="max-w-2xl mx-auto my-auto px-6 py-12 border border-[#333] bg-[#0A0A0A]">
-              <p className="text-[#FF4444] text-[10px] font-bold uppercase tracking-[0.2em] mb-4">Critical Error</p>
-              <p className="text-xl font-bold tracking-tight text-white mb-8">{error}</p>
+              <p className="text-[#FF4444] text-[10px] font-bold uppercase tracking-[0.2em] mb-4">Report unavailable</p>
+              <p className="text-lg leading-relaxed text-white mb-8">{error}</p>
               <button
                 onClick={() => router.push("/")}
                 className="px-8 py-3 bg-[#FF4444] text-white text-[10px] font-black uppercase tracking-widest hover:bg-[#cc3333] transition-all"
               >
-                Re-initialize
+                Try another ticker
               </button>
             </div>
           )}

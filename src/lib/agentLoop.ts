@@ -91,6 +91,7 @@ export async function* runAgentLoop(
   baseUrl?: string
 ): AsyncGenerator<AgentMessage> {
   let stepId = 0;
+  let verified = "";
   const conversationHistory: { role: "user" | "model"; text: string }[] = [];
   const systemPrompt = createSystemPrompt(company);
 
@@ -120,6 +121,7 @@ export async function* runAgentLoop(
     const quote = snapshot.data as FinancialData | null;
     if (!snapshot.success || !quote || quote.ticker !== ticker || !quote.companyName || !Number.isFinite(quote.price))
       throw Error("No verified quote");
+    verified = quote.companyName + " (" + ticker + ") · " + quote.currency + " " + quote.price + " · Yahoo Finance, possibly delayed.";
     yield emitStep("tool_result", "Matched " + ticker + " to " + quote.companyName, {toolResult:snapshot});
     const initialPrompt = `RESEARCH CONTEXT: The user wants a professional investment brief for "${company}".
 Use only this issuer and quote: ${JSON.stringify(quote)}.
@@ -240,7 +242,14 @@ Begin with the highest-confidence next action immediately. Prefer gathering tick
     };
     yield {type:"report",report};
     yield {type:"done"};
-  } catch {
-    yield {type:"error",error:"No report produced. Check the ticker and exchange, or retry later. A matching quote and complete model response are required."};
+  } catch (err) {
+    const message = err instanceof Error ? err.message : "";
+    let reason = "The model did not return a complete, matching report.";
+    if (/quota|rate limit/i.test(message)) reason = "The model provider has reached its request limit.";
+    else if (/credential|401|403|API key/i.test(message)) reason = "The research service needs a working model connection.";
+    else if (/API error/.test(message)) reason = "The model provider rejected the request.";
+    yield {type:"error",error:verified
+      ? verified + " " + reason + " No sentiment was generated."
+      : "No matching quote available. Check the ticker and exchange or try again later."};
   }
 }
